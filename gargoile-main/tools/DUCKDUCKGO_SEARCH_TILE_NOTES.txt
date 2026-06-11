@@ -1,0 +1,8 @@
+Added DuckDuckGo Search as a game/tile.
+
+Path: games/duckduckgo/index.html
+Behavior:
+- Shows a clean DuckDuckGo search page inside the arcade iframe.
+- Searches and direct URLs open in a normal browser tab.
+- This avoids iframe-refused errors from DuckDuckGo and other sites.
+- This is not a proxy/unblocker browser.

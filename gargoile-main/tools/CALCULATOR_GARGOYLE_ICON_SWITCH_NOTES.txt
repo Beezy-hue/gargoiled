@@ -1,0 +1,8 @@
+Added calculator/gargoyle icon switching.
+
+Changes:
+- Calculator image copied to assets/site/calculator-icon.png
+- When the site is in calculator/cloaked mode, favicon/apple icon uses calculator image.
+- After unlocking, favicon/apple icon switches back to gargoyle.
+- Returning to calculator switches icon back to calculator.
+- Home gargoyle badge and sidebar gargoyle icon were sized down slightly.

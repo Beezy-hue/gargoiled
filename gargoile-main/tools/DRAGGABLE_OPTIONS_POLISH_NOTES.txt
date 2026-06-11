@@ -1,0 +1,17 @@
+Draggable bar + Options + polish update:
+
+Draggable bar:
+- The homepage chip/category bar is now horizontally draggable with mouse/pointer input.
+- Mouse wheel over the chip row scrolls horizontally.
+- Clicks are protected so dragging doesn't accidentally select a chip.
+
+Options panel:
+- Added floating Options button after unlock.
+- Toggles are saved in localStorage.
+- Options: animations, background glow, compact cards, bigger player, status strip, music button, sticky topbars.
+
+Polish:
+- Added cleaner option panel styling.
+- Improved chip row fade/drag feel.
+- Improved homepage search shine/focus polish.
+- Added extra card/stage/sidebar refinements.

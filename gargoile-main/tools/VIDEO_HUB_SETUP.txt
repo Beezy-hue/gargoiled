@@ -1,0 +1,40 @@
+GARGoil Arcade - Reliable Video Hub Setup
+
+The old public frontends were failing because they are not reliable iframe targets:
+- Piped can hang forever depending on instance/load.
+- PokeTube was returning invalid responses.
+- Invidious instances change often and may block iframe embeds.
+- Official YouTube embeds can error from file:// because they need a real referrer/origin.
+
+This build uses a stable setup:
+
+1) For local testing
+   - Do not double-click index.html for video embeds.
+   - On Windows: run start_site.bat
+   - Then open http://localhost:8080
+   - On Mac/Linux: run python3 -m http.server 8080 from this folder.
+
+2) For real YouTube search
+   Recommended free setup:
+   - Create a YouTube Data API key in Google Cloud.
+   - Deploy tools/youtube-search-worker.js to Cloudflare Workers.
+   - Add Worker secret: YOUTUBE_API_KEY = your YouTube API key.
+   - Open Invincible > Search Setup.
+   - Paste your Worker URL.
+
+3) Quick local fallback
+   - Open Invincible > Search Setup.
+   - Select "YouTube API key saved on this device"
+   - Paste your YouTube API key.
+   - This is easier but not ideal for a shared public site.
+
+4) Without any API setup
+   - Drive video file links still work.
+   - Direct .mp4/.webm/.ogg/.mov links still work.
+   - Saved video cards still work.
+   - The Drive folder browser still works.
+
+Notes:
+- YouTube Data API search costs 100 quota units per search.
+- YouTube API projects normally start with 10,000 units per day, meaning roughly 100 searches/day.
+- The search request is filtered for videoEmbeddable=true and videoSyndicated=true so results are more likely to play inside the arcade.

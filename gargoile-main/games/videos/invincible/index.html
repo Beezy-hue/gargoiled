@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invincible Video Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #050507;
+      color: white;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    :root {
+      --yellow: #ffd60a;
+      --blue: #34d3ff;
+      --panel: rgba(255,255,255,0.055);
+      --line: rgba(255,255,255,0.10);
+      --muted: rgba(255,255,255,0.66);
+      --good: #34d399;
+      --warn: #fbbf24;
+    }
+
+    .app {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background:
+        radial-gradient(circle at top right, rgba(255,214,10,0.13), transparent 32%),
+        radial-gradient(circle at bottom left, rgba(52,211,255,0.12), transparent 31%),
+        #050507;
+    }
+
+    .topbar {
+      min-height: 66px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0,0,0,0.84);
+      backdrop-filter: blur(12px);
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #050507;
+      font-weight: 950;
+      background: linear-gradient(135deg, var(--yellow), var(--blue));
+    }
+
+    .brand-text strong {
+      display: block;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-size: 1.05rem;
+    }
+
+    .brand-text span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .search-wrap {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.065);
+      color: white;
+      padding: 12px 14px;
+      outline: none;
+      font: 800 0.92rem/1 Arial, Helvetica, sans-serif;
+    }
+
+    .search::placeholder { color: rgba(255,255,255,0.42); }
+
+    .search:focus {
+      border-color: rgba(255,214,10,0.46);
+      box-shadow: 0 0 0 3px rgba(255,214,10,0.10);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      padding: 10px 13px;
+      cursor: pointer;
+      text-decoration: none;
+      font: 900 0.78rem/1 Arial, Helvetica, sans-serif;
+      white-space: nowrap;
+    }
+
+    .btn:hover,
+    .btn.active {
+      border-color: rgba(255,214,10,0.38);
+      background: rgba(255,214,10,0.16);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(255,214,10,0.24), rgba(52,211,255,0.18));
+    }
+
+    .main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 500px);
+      gap: 0;
+    }
+
+    .watch {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: minmax(240px, 1fr) auto;
+      border-right: 1px solid var(--line);
+      background: #000;
+    }
+
+    .player-wrap {
+      position: relative;
+      min-height: 0;
+      background: #000;
+      display: grid;
+      place-items: center;
+    }
+
+    iframe,
+    video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+      display: block;
+    }
+
+    video { object-fit: contain; }
+
+    .empty-player {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at center, rgba(255,214,10,0.10), transparent 34%),
+        #000;
+    }
+
+    .empty-player.hidden { display: none; }
+
+    .empty-card {
+      width: min(660px, 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      padding: 26px;
+      box-shadow: 0 18px 60px rgba(0,0,0,0.45);
+    }
+
+    .empty-card h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 7vw, 4rem);
+      letter-spacing: -0.07em;
+    }
+
+    .empty-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-weight: 800;
+    }
+
+    .now-playing {
+      padding: 14px 16px;
+      border-top: 1px solid var(--line);
+      background: rgba(0,0,0,0.88);
+    }
+
+    .now-playing h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .now-playing p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .library {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      background:
+        radial-gradient(circle at top right, rgba(52,211,255,0.08), transparent 34%),
+        rgba(255,255,255,0.025);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      padding: 9px 11px;
+      cursor: pointer;
+      font: 900 0.74rem/1 Arial, Helvetica, sans-serif;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      color: white;
+      border-color: rgba(255,214,10,0.36);
+      background: rgba(255,214,10,0.15);
+    }
+
+    .panel {
+      display: none;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0,0,0,0.20);
+    }
+
+    .panel.show {
+      display: grid;
+      gap: 10px;
+    }
+
+    .status-row {
+      display: none;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 900;
+      line-height: 1.35;
+      background: rgba(0,0,0,0.16);
+    }
+
+    .status-row.show { display: block; }
+
+    .field { display: grid; gap: 6px; }
+
+    label {
+      color: rgba(255,255,255,0.72);
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(0,0,0,0.28);
+      color: white;
+      padding: 11px;
+      outline: none;
+      font: 800 0.84rem/1.2 Arial, Helvetica, sans-serif;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 62px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: rgba(52,211,255,0.46);
+      box-shadow: 0 0 0 3px rgba(52,211,255,0.10);
+    }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .list {
+      min-height: 0;
+      overflow: auto;
+      padding: 12px;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .video-card {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 10px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      color: white;
+      text-align: left;
+      padding: 9px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .video-card:hover,
+    .video-card.active {
+      transform: translateY(-1px);
+      border-color: rgba(255,214,10,0.38);
+      background: rgba(255,214,10,0.10);
+    }
+
+    .thumb {
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(135deg, rgba(255,214,10,0.22), rgba(52,211,255,0.18)),
+        #111;
+      font-size: 1.5rem;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .meta { min-width: 0; }
+
+    .meta strong {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 0.88rem;
+      line-height: 1.22;
+      letter-spacing: -0.01em;
+      margin-bottom: 5px;
+    }
+
+    .meta span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.73rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 4px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.07);
+      color: rgba(255,255,255,0.72);
+      font-size: 0.66rem;
+      font-weight: 950;
+    }
+
+    .pill.web {
+      background: rgba(52,211,255,0.13);
+      border-color: rgba(52,211,255,0.22);
+      color: #c9f4ff;
+    }
+
+    .pill.saved {
+      background: rgba(255,214,10,0.13);
+      border-color: rgba(255,214,10,0.22);
+      color: #fff0a8;
+    }
+
+    .pill.good {
+      background: rgba(52,211,153,0.12);
+      border-color: rgba(52,211,153,0.28);
+      color: #b9ffe5;
+    }
+
+    .pill.warn {
+      background: rgba(251,191,36,0.12);
+      border-color: rgba(251,191,36,0.28);
+      color: #fde68a;
+    }
+
+    .empty-list {
+      display: none;
+      border: 1px dashed rgba(255,255,255,0.12);
+      border-radius: 16px;
+      color: var(--muted);
+      padding: 18px;
+      text-align: center;
+      line-height: 1.45;
+      font-weight: 800;
+    }
+
+    .empty-list.show { display: block; }
+
+    .folder-view {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: #111;
+      z-index: 3;
+    }
+
+    .folder-view.show { display: block; }
+
+    .folder-view iframe {
+      width: 100%;
+      height: 100%;
+    }
+
+    .folder-close {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      z-index: 5;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 12px;
+      color: white;
+      background: rgba(0,0,0,0.76);
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .hint {
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.045);
+      color: rgba(255,255,255,0.70);
+      font-size: 0.76rem;
+      line-height: 1.45;
+      font-weight: 800;
+    }
+
+    @media (max-width: 1080px) {
+      .main {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(380px, 54vh) 1fr;
+      }
+
+      .watch {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+      }
+
+      .search-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .video-card {
+        grid-template-columns: 102px 1fr;
+      }
+
+      .two-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">IV</div>
+        <div class="brand-text">
+          <strong>Invincible Video Hub</strong>
+          <span>no-API search + Drive/direct player</span>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input class="search" id="searchInput" type="search" placeholder="Search YouTube or paste a video link..." autocomplete="off" spellcheck="false">
+        <button class="btn primary" id="searchButton" type="button">Search No-API</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" id="addToggle" type="button">Add Link</button>
+        <button class="btn" id="folderToggle" type="button">Drive Folder</button>
+        <button class="btn" id="helpToggle" type="button">How It Works</button>
+        <button class="btn" type="button" onclick="openFullscreen()">Fullscreen</button>
+      </div>
+    </header>
+
+    <section class="main">
+      <section class="watch">
+        <div class="player-wrap" id="playerWrap">
+          <iframe
+            id="iframePlayer"
+            src="about:blank"
+            title="Invincible iframe player"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+
+          <video
+            id="videoPlayer"
+            controls
+            playsinline
+            preload="metadata"
+            style="display:none;">
+          </video>
+
+          <div class="empty-player" id="emptyPlayer">
+            <div class="empty-card">
+              <h1>No API needed</h1>
+              <p>This version searches the web through Jina Search Reader, pulls YouTube watch links from the results, and turns them into arcade video cards. Drive links and direct video files still work too.</p>
+            </div>
+          </div>
+
+          <div class="folder-view" id="folderView">
+            <button class="folder-close" type="button" id="folderClose">Close Folder</button>
+            <iframe
+              src="https://drive.google.com/embeddedfolderview?id=1xewFLZCNhjF5DtQDM5VxDic7ClprMjal&usp=sharing#grid"
+              title="Invincible Drive Folder"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+
+        <div class="now-playing">
+          <h2 id="nowTitle">Nothing playing</h2>
+          <p id="nowDesc">Search, paste a video link, or open your Drive folder.</p>
+        </div>
+      </section>
+
+      <aside class="library">
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-filter="all" type="button">All</button>
+          <button class="tab" data-filter="youtube" type="button">YouTube</button>
+          <button class="tab" data-filter="drive" type="button">Drive</button>
+          <button class="tab" data-filter="direct" type="button">Direct</button>
+          <button class="tab" data-filter="custom" type="button">Saved</button>
+        </div>
+
+        <div class="status-row show" id="statusRow">No API key needed. Search uses Jina Search Reader and may be rate-limited, so don’t spam searches.</div>
+
+        <section class="panel" id="helpPanel">
+          <div class="hint">
+            <b>What changed:</b> this no-API version does not use Piped, PokeTube, Invidious embeds, or YouTube Data API keys.
+            It searches using <b>s.jina.ai</b>, extracts YouTube watch links, and plays them with normal YouTube embeds when allowed.
+            Direct MP4/WebM links and Google Drive preview links still work inside the arcade.
+          </div>
+          <div class="hint">
+            <b>Important:</b> for the best chance of YouTube embeds working, run <b>start_site.bat</b> and open
+            <b>http://localhost:8080</b> instead of double-clicking index.html from file://.
+          </div>
+        </section>
+
+        <form class="panel" id="addPanel">
+          <div class="field">
+            <label for="videoTitle">Video title</label>
+            <input id="videoTitle" placeholder="Episode, trailer, clip...">
+          </div>
+
+          <div class="field">
+            <label for="videoUrl">Video link</label>
+            <input id="videoUrl" placeholder="YouTube, Drive preview, MP4, WebM, etc.">
+          </div>
+
+          <div class="field">
+            <label for="videoDesc">Description</label>
+            <textarea id="videoDesc" placeholder="Optional notes..."></textarea>
+          </div>
+
+          <div class="two-cols">
+            <button class="btn" type="submit">Save & Play</button>
+            <button class="btn" id="clearSaved" type="button">Clear Saved</button>
+          </div>
+        </form>
+
+        <div class="list" id="videoList"></div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const starterVideos = [
+      {
+        id: "drive-folder",
+        title: "Invincible Drive Folder",
+        desc: "Browse the Drive folder. For best playback, save individual Drive file links as video cards.",
+        type: "drive",
+        source: "folder",
+        url: "https://drive.google.com/drive/folders/1xewFLZCNhjF5DtQDM5VxDic7ClprMjal",
+        thumb: "",
+        builtin: true
+      }
+    ];
+
+    const storageKey = "gargoil_invincible_no_api_videos";
+    const recentKey = "gargoil_invincible_recent_video";
+
+    let searchResults = [];
+    let currentFilter = "all";
+    let currentVideo = null;
+
+    const searchInput = document.getElementById("searchInput");
+    const searchButton = document.getElementById("searchButton");
+    const videoList = document.getElementById("videoList");
+    const addPanel = document.getElementById("addPanel");
+    const helpPanel = document.getElementById("helpPanel");
+    const addToggle = document.getElementById("addToggle");
+    const helpToggle = document.getElementById("helpToggle");
+    const iframePlayer = document.getElementById("iframePlayer");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const emptyPlayer = document.getElementById("emptyPlayer");
+    const nowTitle = document.getElementById("nowTitle");
+    const nowDesc = document.getElementById("nowDesc");
+    const folderView = document.getElementById("folderView");
+    const statusRow = document.getElementById("statusRow");
+
+    function setStatus(message, show = true) {
+      statusRow.textContent = message;
+      statusRow.classList.toggle("show", show);
+    }
+
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem(storageKey) || "[]"); }
+      catch (error) { return []; }
+    }
+
+    function setSaved(videos) {
+      try { localStorage.setItem(storageKey, JSON.stringify(videos)); }
+      catch (error) {}
+    }
+
+    function getAllVideos() {
+      return [...starterVideos, ...searchResults, ...getSaved()];
+    }
+
+    function normalize(value) {
+      return String(value || "").toLowerCase().trim();
+    }
+
+    function escapeHTML(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeAttr(value) {
+      return escapeHTML(value).replaceAll("`", "&#096;");
+    }
+
+    function extractYouTubeId(value) {
+      value = String(value || "").trim();
+      let match = value.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+      if (match) return match[1];
+      match = value.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+      if (match) return match[1];
+      match = value.match(/youtube(?:-nocookie)?\.com\/embed\/([a-zA-Z0-9_-]{11})/);
+      if (match) return match[1];
+      if (/^[a-zA-Z0-9_-]{11}$/.test(value)) return value;
+      return "";
+    }
+
+    function extractDriveId(value) {
+      value = String(value || "").trim();
+      let match = value.match(/\/file\/d\/([^/]+)/);
+      if (match) return match[1];
+      match = value.match(/[?&]id=([^&#]+)/);
+      if (match) return match[1];
+      return "";
+    }
+
+    function isDirectVideo(url) {
+      return /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(url);
+    }
+
+    function detectType(value) {
+      const lower = String(value || "").toLowerCase();
+      if (extractYouTubeId(value) || lower.includes("youtube.com") || lower.includes("youtu.be")) return "youtube";
+      if (lower.includes("drive.google.com") || extractDriveId(value)) return "drive";
+      if (isDirectVideo(value)) return "direct";
+      return "link";
+    }
+
+    function youtubeThumb(id) {
+      return id ? "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg" : "";
+    }
+
+    function createVideoFromLink(url, title, desc = "", source = "custom") {
+      const type = detectType(url);
+
+      if (type === "link") {
+        return {
+          id: "link-" + Date.now() + Math.random(),
+          title,
+          desc: desc || "Web link",
+          type: "link",
+          source,
+          url,
+          builtin: source !== "custom"
+        };
+      }
+
+      const videoId = type === "youtube" ? extractYouTubeId(url) : "";
+
+      return {
+        id: source + "-" + (videoId || Date.now() + Math.random()),
+        title,
+        desc: desc || (type === "drive" ? "Google Drive video" : type === "direct" ? "Direct video file" : "YouTube video"),
+        type,
+        source,
+        videoId,
+        url,
+        thumb: type === "youtube" ? youtubeThumb(videoId) : "",
+        builtin: source !== "custom"
+      };
+    }
+
+    function embedUrl(video) {
+      if (video.source === "folder") return "";
+
+      if (video.type === "youtube") {
+        const id = video.videoId || extractYouTubeId(video.url);
+        if (!id) return "";
+        const origin = (location.origin && location.origin.startsWith("http")) ? "&origin=" + encodeURIComponent(location.origin) : "";
+        return "https://www.youtube.com/embed/" + encodeURIComponent(id) + "?autoplay=1&rel=0&playsinline=1" + origin;
+      }
+
+      if (video.type === "drive") {
+        const id = extractDriveId(video.url);
+        return id ? "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/preview" : "";
+      }
+
+      if (video.type === "link") {
+        return video.url || "";
+      }
+
+      return "";
+    }
+
+    function stopPlayers() {
+      iframePlayer.src = "about:blank";
+      videoPlayer.pause();
+      videoPlayer.removeAttribute("src");
+      videoPlayer.load();
+    }
+
+    function playVideo(video) {
+      if (video.source === "folder") {
+        folderView.classList.add("show");
+        return;
+      }
+
+      currentVideo = video;
+      stopPlayers();
+      folderView.classList.remove("show");
+      emptyPlayer.classList.add("hidden");
+
+      if (video.type === "direct") {
+        iframePlayer.style.display = "none";
+        videoPlayer.style.display = "block";
+        videoPlayer.src = video.url;
+        videoPlayer.play().catch(() => {});
+      } else {
+        videoPlayer.style.display = "none";
+        iframePlayer.style.display = "block";
+        const src = embedUrl(video);
+        if (!src) {
+          alert("Could not load this video. Try a YouTube link, Drive preview link, or direct MP4/WebM file.");
+          return;
+        }
+        iframePlayer.src = src;
+      }
+
+      nowTitle.textContent = video.title || "Untitled video";
+      nowDesc.textContent = video.desc || video.author || video.type;
+      setStatus("Playing: " + (video.title || "video"));
+
+      try { localStorage.setItem(recentKey, JSON.stringify(video)); }
+      catch (error) {}
+
+      render();
+    }
+
+    function filteredVideos() {
+      const query = normalize(searchInput.value);
+      return getAllVideos().filter(video => {
+        const haystack = normalize([video.title, video.desc, video.type, video.source, video.author].join(" "));
+        const matchesSearch = !query || haystack.includes(query);
+        const matchesFilter =
+          currentFilter === "all" ||
+          video.type === currentFilter ||
+          video.source === currentFilter ||
+          (currentFilter === "custom" && !video.builtin && video.source !== "jina");
+        return matchesSearch && matchesFilter;
+      });
+    }
+
+    function render() {
+      const videos = filteredVideos();
+      videoList.innerHTML = "";
+
+      if (!videos.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-list show";
+        empty.textContent = "No videos match. Search again, paste a direct link, or open the Drive folder.";
+        videoList.appendChild(empty);
+        return;
+      }
+
+      videos.forEach(video => {
+        const button = document.createElement("button");
+        button.className = "video-card";
+        button.type = "button";
+
+        const id = video.videoId || extractYouTubeId(video.url);
+        const img = video.thumb || (video.type === "youtube" ? youtubeThumb(id) : "");
+        const icon = video.source === "folder" ? "📁" : video.type === "drive" ? "▶️" : video.type === "direct" ? "🎬" : video.type === "youtube" ? "▶️" : "🌐";
+        const label = video.source === "jina" ? "no-api search" : video.source === "folder" ? "Drive Folder" : video.source === "custom" ? "saved" : video.type;
+        const playable = video.type === "youtube" || video.type === "drive" || video.type === "direct" || video.source === "folder";
+
+        button.innerHTML = `
+          <div class="thumb">${img ? `<img src="${escapeAttr(img)}" alt="">` : icon}</div>
+          <div class="meta">
+            <strong>${escapeHTML(video.title || "Untitled video")}</strong>
+            <span>${escapeHTML(video.desc || video.author || "No description")}</span>
+            <div class="pill-row">
+              <span class="pill ${video.source === "jina" ? "web" : video.source === "custom" ? "saved" : ""}">${escapeHTML(label)}</span>
+              ${playable ? '<span class="pill good">arcade playable</span>' : '<span class="pill warn">may not embed</span>'}
+              ${video.author ? `<span class="pill">${escapeHTML(video.author)}</span>` : ""}
+            </div>
+          </div>
+        `;
+
+        button.addEventListener("click", () => playVideo(video));
+        videoList.appendChild(button);
+      });
+    }
+
+    function parseMarkdownTitle(line, url) {
+      const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      let match = line.match(new RegExp("\\[([^\\]]{3,160})\\]\\(" + escaped + "[^)]*\\)"));
+      if (match) return match[1].trim();
+
+      match = line.match(/Title:\s*(.+)/i);
+      if (match) return match[1].trim();
+
+      const clean = line
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/[\[\]()#*_>\-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      return clean.length > 5 ? clean.slice(0, 120) : "";
+    }
+
+    function isVideoSearchProviderUrl(url) {
+      try {
+        const host = new URL(url).hostname.replace(/^www\./, "").toLowerCase();
+        return host === "lite.duckduckgo.com" ||
+          host === "html.duckduckgo.com" ||
+          host === "duckduckgo.com" ||
+          host === "r.jina.ai" ||
+          host === "s.jina.ai";
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function parseJinaYouTubeResults(markdown, query) {
+      const lines = markdown.split(/\r?\n/);
+      const seen = new Set();
+      const results = [];
+
+      const patterns = [
+        /https?:\/\/(?:www\.)?youtube\.com\/watch\?[^\s\])"]*v=([a-zA-Z0-9_-]{11})[^\s\])"]*/g,
+        /https?:\/\/youtu\.be\/([a-zA-Z0-9_-]{11})[^\s\])"]*/g
+      ];
+
+      for (const line of lines) {
+        for (const pattern of patterns) {
+          pattern.lastIndex = 0;
+          let match;
+          while ((match = pattern.exec(line))) {
+            const id = match[1];
+            if (!id || seen.has(id)) continue;
+            seen.add(id);
+
+            const url = "https://www.youtube.com/watch?v=" + id;
+            let title = parseMarkdownTitle(line, match[0]);
+            if (!title || title.toLowerCase().includes("youtube")) {
+              title = query + " video";
+            }
+
+            results.push({
+              id: "jina-" + id,
+              type: "youtube",
+              source: "jina",
+              videoId: id,
+              title,
+              desc: "Found by no-API web search",
+              author: "",
+              thumb: youtubeThumb(id),
+              url,
+              builtin: true
+            });
+
+            if (results.length >= 24) return results;
+          }
+        }
+      }
+
+      return results;
+    }
+
+    async function fetchTextWithTimeout(url, timeoutMs = 12000) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+      try {
+        const response = await fetch(url, {
+          signal: controller.signal,
+          headers: {
+            "Accept": "text/plain, text/markdown, */*"
+          }
+        });
+        clearTimeout(timeout);
+        if (!response.ok) throw new Error("Search service error " + response.status);
+        return await response.text();
+      } catch (error) {
+        clearTimeout(timeout);
+        throw error;
+      }
+    }
+
+    function jinaVideoSearchUrl(query) {
+      return "https://s.jina.ai/?q=" + encodeURIComponent("site:youtube.com/watch " + query);
+    }
+
+    function duckVideoLiteReaderUrl(query) {
+      return "https://r.jina.ai/https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent("site:youtube.com/watch " + query);
+    }
+
+    function duckVideoHtmlReaderUrl(query) {
+      return "https://r.jina.ai/https://html.duckduckgo.com/html/?q=" + encodeURIComponent("site:youtube.com/watch " + query);
+    }
+
+    async function noApiSearch(query) {
+      const sources = [
+        { label: "DuckDuckGo Lite", url: duckVideoLiteReaderUrl(query) },
+        { label: "DuckDuckGo HTML", url: duckVideoHtmlReaderUrl(query) },
+        { label: "Jina Search", url: jinaVideoSearchUrl(query) }
+      ];
+
+      for (const source of sources) {
+        try {
+          setStatus("Searching videos through " + source.label + "...");
+          const markdown = await fetchTextWithTimeout(source.url);
+          const results = parseJinaYouTubeResults(markdown, query);
+          if (results.length) return results;
+        } catch (error) {
+          console.warn(source.label + " failed:", error);
+        }
+      }
+
+      return [];
+    }
+
+    async function doSearch() {
+      const query = searchInput.value.trim();
+      if (!query) {
+        setStatus("Type a search query first.");
+        return;
+      }
+
+      const maybeType = detectType(query);
+      if (maybeType !== "link" && (query.includes("http") || maybeType === "youtube")) {
+        const video = createVideoFromLink(query, "Pasted video");
+        if (video) {
+          playVideo(video);
+          return;
+        }
+      }
+
+      searchButton.disabled = true;
+      searchButton.textContent = "Searching...";
+      setStatus("Searching without API key through DuckDuckGo/Jina fallbacks...");
+
+      try {
+        const results = await noApiSearch(query);
+        searchResults = results;
+        currentFilter = "all";
+        document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn.dataset.filter === "all"));
+
+        if (results.length) {
+          setStatus("Found " + results.length + " no-API result" + (results.length === 1 ? "" : "s") + ". Click a card to play inside the arcade.");
+        } else {
+          setStatus("No YouTube watch links found. Try a more specific search or paste a video link.");
+        }
+
+        render();
+      } catch (error) {
+        searchResults = [];
+        setStatus("No-API search failed: " + error.message + ". Direct Drive/MP4/YouTube links still work.");
+        render();
+      } finally {
+        searchButton.disabled = false;
+        searchButton.textContent = "Search No-API";
+      }
+    }
+
+    document.getElementById("tabs").addEventListener("click", event => {
+      const tab = event.target.closest(".tab");
+      if (!tab) return;
+      currentFilter = tab.dataset.filter || "all";
+      document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn === tab));
+      render();
+    });
+
+    searchInput.addEventListener("input", render);
+    searchInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        doSearch();
+      }
+    });
+
+    searchButton.addEventListener("click", doSearch);
+
+    addToggle.addEventListener("click", () => {
+      addPanel.classList.toggle("show");
+      helpPanel.classList.remove("show");
+      if (addPanel.classList.contains("show")) document.getElementById("videoTitle").focus();
+    });
+
+    helpToggle.addEventListener("click", () => {
+      helpPanel.classList.toggle("show");
+      addPanel.classList.remove("show");
+    });
+
+    addPanel.addEventListener("submit", event => {
+      event.preventDefault();
+      const title = document.getElementById("videoTitle").value.trim();
+      const url = document.getElementById("videoUrl").value.trim();
+      const desc = document.getElementById("videoDesc").value.trim();
+
+      if (!title || !url) {
+        alert("Add a title and link first.");
+        return;
+      }
+
+      const video = createVideoFromLink(url, title, desc);
+      const saved = getSaved();
+      saved.unshift(video);
+      setSaved(saved);
+
+      addPanel.reset();
+      addPanel.classList.remove("show");
+      render();
+      playVideo(video);
+    });
+
+    document.getElementById("clearSaved").addEventListener("click", () => {
+      if (!confirm("Clear saved Invincible videos from this device?")) return;
+      setSaved([]);
+      render();
+    });
+
+    document.getElementById("folderToggle").addEventListener("click", () => {
+      folderView.classList.add("show");
+    });
+
+    document.getElementById("folderClose").addEventListener("click", () => {
+      folderView.classList.remove("show");
+    });
+
+    function openFullscreen() {
+      const target = document.getElementById("playerWrap");
+      if (target.requestFullscreen) target.requestFullscreen();
+      else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+      else if (target.msRequestFullscreen) target.msRequestFullscreen();
+    }
+
+    render();
+
+    if (location.protocol === "file:") {
+      setStatus("You are opening this from file://. Search may work, but video embeds are more reliable if you run start_site.bat and open http://localhost:8080.");
+    }
+  </script>
+</body>
+</html>

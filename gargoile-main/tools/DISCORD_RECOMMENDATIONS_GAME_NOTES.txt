@@ -1,0 +1,10 @@
+Added Discord Recommendations as a launcher game.
+
+Path: games/discord/index.html
+Invite: https://discord.gg/VQSFswGAdZ
+
+Notes:
+- Discord usually blocks being embedded directly in an iframe.
+- The arcade opens a clean local recommendations page with an Open Discord button.
+- The button opens the invite in a new tab using the user's browser.
+- The tile appears on the icon homepage and the sidebar.

@@ -1,0 +1,11 @@
+Browser refused-to-connect fix/workaround.
+
+What changed:
+- Search results stay inside the arcade browser page.
+- Clicking a result now opens a choice screen instead of immediately loading a possibly-blocked iframe.
+- Choice screen has Try inside frame and Open same tab.
+- Open same tab avoids the refused-to-connect iframe error without using a proxy.
+- Direct URLs typed into the address bar also go to the choice screen first.
+
+Important:
+- Some websites cannot be forced to load inside an iframe because they block it with browser security headers.

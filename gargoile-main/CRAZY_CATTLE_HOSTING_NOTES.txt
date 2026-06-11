@@ -1,0 +1,6 @@
+Crazy Cattle 3D added at games/crazycattle/index.html
+
+AWS hosting notes:
+- Keep all Godot export files in games/crazycattle/.
+- Serve .wasm as application/wasm.
+- Godot may require HTTPS and COOP/COEP headers if threads/SharedArrayBuffer are enabled.

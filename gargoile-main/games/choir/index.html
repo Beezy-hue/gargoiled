@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Choir</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; }
+    :root { --crop-top: 92px; --crop-bottom: 18px; }
+    .game-crop { position: fixed; inset: 0; overflow: hidden; background: #000; }
+    .game-frame {
+      position: absolute;
+      left: 0;
+      top: calc(var(--crop-top) * -1);
+      width: 100vw;
+      height: calc(100vh + var(--crop-top) + var(--crop-bottom));
+      border: 0;
+      background: #000;
+      display: block;
+    }
+    .fullscreen-button {
+      position: fixed; right: 14px; bottom: 14px; z-index: 20;
+      padding: 10px 14px; border: 0; border-radius: 999px;
+      background: rgba(0,0,0,0.72); color: #fff;
+      font: 700 13px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      cursor: pointer; backdrop-filter: blur(8px);
+    }
+    .fullscreen-button:hover { background: rgba(35,35,35,0.9); }
+    @media (max-width: 700px) {
+      :root { --crop-top: 74px; --crop-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-crop" id="game-shell">
+    <iframe
+      class="game-frame"
+      id="game-area"
+      src="https://www.adultswim.com/etcetera/choir/"
+      title="Choir"
+      scrolling="no"
+      allow="autoplay; fullscreen; gamepad; microphone"
+      allowfullscreen>
+    </iframe>
+  </main>
+  <button class="fullscreen-button" type="button" onclick="openFullscreen()">Fullscreen</button>
+  <script>
+    function openFullscreen() {
+      const shell = document.getElementById('game-shell');
+      if (shell.requestFullscreen) shell.requestFullscreen();
+      else if (shell.webkitRequestFullscreen) shell.webkitRequestFullscreen();
+      else if (shell.msRequestFullscreen) shell.msRequestFullscreen();
+    }
+  </script>
+</body>
+</html>

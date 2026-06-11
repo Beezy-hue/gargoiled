@@ -1,0 +1,24 @@
+GARGoil Arcade - No-API Video Hub
+
+This Invincible build avoids:
+- YouTube Data API keys
+- Piped as a required player
+- PokeTube as a required player
+- Invidious as a required player
+- Cloudflare Worker setup
+
+How search works:
+- The hub uses https://s.jina.ai/ as a public no-key search reader.
+- It searches for: site:youtube.com/watch + your query
+- It parses YouTube watch links from the text/markdown results.
+- It turns those watch links into arcade video cards.
+
+Limits:
+- Jina's public reader/search service is free but rate-limited, so don't spam searches.
+- YouTube videos can still refuse embedding if the uploader disables embedding or if the page is opened from file://.
+- Run start_site.bat and open http://localhost:8080 for best video embed behavior.
+- Drive preview links and direct .mp4/.webm/.ogg/.mov files work without any search service.
+
+Best long-term reliable method with no API:
+- Host your own video files or use Drive preview links.
+- No public YouTube frontend is guaranteed forever because they go down, block iframes, or change routes.

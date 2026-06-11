@@ -1,0 +1,2 @@
+Renamed the browser section/tile to "Browser (might not work)".
+Patched the launcher/home-page data and the browser page title/header.

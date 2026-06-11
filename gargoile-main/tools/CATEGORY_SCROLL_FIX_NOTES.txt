@@ -1,0 +1,9 @@
+Category/chip scroll fix:
+
+- Forced the category chip row into its own full-width lane.
+- Added visible left/right arrow buttons.
+- Added a visible horizontal scrollbar.
+- Added drag-to-scroll with pointer support.
+- Added wheel-to-horizontal-scroll over the chip row.
+- Prevents accidental chip clicks after dragging.
+- Uses a MutationObserver so the scroller stays fixed if chips re-render.

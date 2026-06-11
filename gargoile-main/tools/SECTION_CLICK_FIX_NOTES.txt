@@ -1,0 +1,7 @@
+Section/category click fix:
+
+- Kept the left/right arrows, horizontal scrollbar, drag scrolling, and wheel scrolling.
+- Removed the behavior that made category chips unclickable after the scroll patch.
+- Added a click-repair script that only suppresses the ghost click after a real drag.
+- Normal category clicks now pass through and also manually trigger the filter.
+- Keyboard Enter/Space on a chip also triggers filtering.

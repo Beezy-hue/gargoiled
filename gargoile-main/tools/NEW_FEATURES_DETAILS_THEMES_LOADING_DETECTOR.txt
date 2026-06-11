@@ -1,0 +1,25 @@
+New Feature Pack
+
+Added:
+1. Game details panel
+   - Shows selected game name, description, status, categories, controls, and load state.
+
+5. Clean loading screen per game
+   - Shows a themed launch card, tip text, and game initial while the iframe starts.
+
+6. Broken game detector
+   - Starts a load timer every time a game launches.
+   - After about 5 seconds it marks the game as still loading.
+   - After about 10.5 seconds, if the iframe has not fired a load event, it shows a warning with Retry, Keep Waiting, and Open Direct.
+   - Important: browsers do not let the launcher inspect cross-origin iframe contents, so this detector cannot perfectly know if a game crashed internally. It detects loading timeouts and gives recovery buttons.
+
+9. Expanded themes
+   - Midnight
+   - Neon
+   - Calculator
+   - VHS
+   - Dark Arcade
+   - Blue Ice
+   - MJ Spotlight
+   - Classic
+   - Stealth

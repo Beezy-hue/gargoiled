@@ -1,0 +1,21 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Gargoil Arcade Play Counts DynamoDB table
+Resources:
+  GargoilStatsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: GargoilStats
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+Outputs:
+  DynamoDBTableName:
+    Value: !Ref GargoilStatsTable

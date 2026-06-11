@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Wheels</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: Arial, Helvetica, sans-serif;
+      color: white;
+    }
+    .game-shell {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      overflow: hidden;
+    }
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      border: 0;
+      background: #000;
+      display: block;
+    }
+    .top-actions {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .action-btn {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font: 700 13px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+    }
+    .action-btn:hover { background: rgba(35, 35, 35, 0.9); }
+    .load-note {
+      position: fixed;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      z-index: 19;
+      padding: 9px 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      background: rgba(0,0,0,0.62);
+      color: rgba(255,255,255,0.78);
+      font-size: 12px;
+      text-align: center;
+      max-width: calc(100vw - 28px);
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      animation: fadeOut 1s ease 6s forwards;
+    }
+    @keyframes fadeOut {
+      to { opacity: 0; visibility: hidden; }
+    }
+    @media (max-width: 700px) {
+      .top-actions { right: 10px; bottom: 10px; }
+      .load-note { border-radius: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell" id="game-shell">
+    <iframe
+      id="game-area"
+      src="https://raw.githack.com/tw31122007/HTML-Games-V2/main/happy-wheels/index.html"
+      title="Happy Wheels"
+      scrolling="no"
+      allow="autoplay; fullscreen; gamepad; keyboard-map *; clipboard-read; clipboard-write; pointer-lock"
+      allowfullscreen>
+    </iframe>
+  </main>
+
+  <div class="load-note">
+    Loading Happy Wheels from HTML-Games-V2/happy-wheels.
+  </div>
+
+  <div class="top-actions">
+    <a class="action-btn" href="https://raw.githack.com/tw31122007/HTML-Games-V2/main/happy-wheels/index.html" target="_blank" rel="noopener noreferrer">Open Direct</a>
+    <a class="action-btn" href="https://github.com/tw31122007/HTML-Games-V2/tree/main/happy-wheels" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <button class="action-btn" type="button" onclick="openFullscreen()">Fullscreen</button>
+  </div>
+
+  <script>
+    function openFullscreen() {
+      const shell = document.getElementById('game-shell');
+      if (shell.requestFullscreen) shell.requestFullscreen();
+      else if (shell.webkitRequestFullscreen) shell.webkitRequestFullscreen();
+      else if (shell.msRequestFullscreen) shell.msRequestFullscreen();
+    }
+
+    window.addEventListener('load', function () {
+      const game = document.getElementById('game-area');
+      if (game) game.focus();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gaming Quiz Pack</title>
+  <style>
+    :root {
+      --accent: #22c55e;
+      --accent2: #06b6d4;
+      --bg: #08080c;
+      --text: #f8f7ff;
+      --muted: rgba(248,247,255,.68);
+      --line: rgba(255,255,255,.13);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 30%, transparent), transparent 34%),
+        radial-gradient(circle at bottom left, color-mix(in srgb, var(--accent2) 24%, transparent), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    main {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: min(820px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.045));
+      box-shadow: 0 24px 90px rgba(0,0,0,.42);
+      padding: clamp(22px, 4vw, 36px);
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+    .badge {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07);
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 8vw, 5rem);
+      letter-spacing: -.07em;
+      line-height: .95;
+      text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 52%, transparent);
+    }
+    .subtitle {
+      max-width: 650px;
+      margin: 16px auto 24px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      font-weight: 950;
+      cursor: pointer;
+      min-width: 150px;
+    }
+    .question-number {
+      color: var(--muted);
+      font-weight: 900;
+      margin-bottom: 8px;
+      font-size: .86rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+    .question {
+      font-size: clamp(1.35rem, 4vw, 2.2rem);
+      line-height: 1.15;
+      font-weight: 950;
+      margin: 0 0 24px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .option {
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      background: rgba(255,255,255,.065);
+      color: var(--text);
+      padding: 16px;
+      min-height: 70px;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .option:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent2) 60%, white 0%);
+      background: color-mix(in srgb, var(--accent2) 15%, transparent);
+    }
+    .option.correct { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.55); }
+    .option.wrong { background: rgba(251,113,133,.18); border-color: rgba(251,113,133,.55); }
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      overflow: hidden;
+      margin-top: 22px;
+    }
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .25s ease;
+    }
+    .score {
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 950;
+      letter-spacing: -.07em;
+      margin: 10px 0;
+    }
+    @media (max-width:700px) { .options { grid-template-columns:1fr; } main { padding:14px; } .card { border-radius:22px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" id="card">
+      <div class="badge">🎮 Gaming Pack</div>
+      <h1>Gaming Quiz Pack</h1>
+      <p class="subtitle">A 10-question pack quiz. Clean, quick, and fully English.</p>
+      <button class="btn" id="startBtn" type="button">Start Quiz</button>
+    </section>
+  </main>
+  <script>
+    const questions = [["What mob explodes in Minecraft?", ["Creeper", "Zombie", "Skeleton", "Cow"], 0], ["What currency is used in Roblox?", ["Robux", "Minecoins", "V-Bucks", "Coins only"], 0], ["What does GTA stand for?", ["Grand Theft Auto", "Great Turbo Arcade", "Game Time Action", "Grand Track Auto"], 0], ["Who develops GTA?", ["Rockstar Games", "Mojang", "Roblox Corp", "Nintendo"], 0], ["What tool is used to make Roblox games?", ["Roblox Studio", "Photoshop", "Unity only", "Scratch only"], 0], ["What dimension has the Ender Dragon?", ["The End", "The Nether", "Overworld only", "Deep Dark"], 0], ["Which game has Freddy Fazbear?", ["FNAF", "Minecraft", "Roblox", "GTA"], 0], ["What is an obby in Roblox?", ["Obstacle course", "Cooking game", "Music app", "Racing wheel"], 0], ["What GTA V character is a younger street hustler?", ["Franklin", "Trevor", "Michael", "Lester"], 0], ["Which item sets spawn in Minecraft?", ["Bed", "Sword", "Furnace", "Boat"], 0]];
+    const card = document.getElementById("card");
+    const badge = "\ud83c\udfae Gaming Pack";
+    let index = 0;
+    let score = 0;
+    let locked = false;
+
+    function renderQuestion() {
+      const q = questions[index];
+      card.innerHTML = `
+        <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+        <h2 class="question">${q[0]}</h2>
+        <div class="options">
+          ${q[1].map((option, i) => `<button class="option" type="button" data-index="${i}">${String.fromCharCode(65+i)}. ${option}</button>`).join("")}
+        </div>
+        <div class="progress"><span style="width:${Math.round((index / questions.length) * 100)}%"></span></div>
+      `;
+      document.querySelectorAll(".option").forEach(btn => btn.addEventListener("click", () => pick(Number(btn.dataset.index))));
+    }
+
+    function pick(choice) {
+      if (locked) return;
+      locked = true;
+      const q = questions[index];
+      document.querySelectorAll(".option").forEach((btn, i) => {
+        if (i === q[2]) btn.classList.add("correct");
+        if (i === choice && choice !== q[2]) btn.classList.add("wrong");
+      });
+      if (choice === q[2]) score++;
+      setTimeout(() => {
+        index++;
+        locked = false;
+        if (index < questions.length) renderQuestion();
+        else results();
+      }, 700);
+    }
+
+    function results() {
+      let msg = "Not bad — run it back.";
+      if (score >= 6) msg = "Nice. You know your stuff.";
+      if (score >= 9) msg = "Elite score. You crushed it.";
+      card.innerHTML = `
+        <div class="badge">${badge}</div>
+        <h1>Your Score</h1>
+        <div class="score">${score}/${questions.length}</div>
+        <p class="subtitle">${msg}</p>
+        <button class="btn" id="restartBtn" type="button">Play Again</button>
+      `;
+      document.getElementById("restartBtn").addEventListener("click", () => { index=0; score=0; locked=false; renderQuestion(); });
+    }
+
+    document.getElementById("startBtn").addEventListener("click", renderQuestion);
+  </script>
+</body>
+</html>

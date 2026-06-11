@@ -1,0 +1,15 @@
+Background music + polish update:
+
+Music:
+- Added uploaded FLAC as assets/audio/background-music.flac
+- Added hidden audio element with loop/preload.
+- Music starts muted/off by default.
+- Floating Music Off/Music On button appears after calculator unlock.
+- User choice is remembered with localStorage.
+
+Polish:
+- Cleaner green lighting/background texture.
+- More consistent glass cards and hover states.
+- Sticky polished sidebar brand and topbar.
+- Cleaner stage shadow/border treatment.
+- Improved sidebar active states and spacing.

@@ -1,0 +1,16 @@
+FNF + Lossless Music patch notes:
+
+Friday Night Funkin':
+- Replaced jsDelivr HTML iframe route with raw.githack playable route.
+- This prevents the CDN from rendering the remote index.html as source code.
+- Added Backup route / Reload / Fullscreen controls inside the FNF wrapper.
+
+Lossless Music:
+- Added games/lossless-music/index.html
+- Added sidebar/homepage tile named Lossless Music.
+- Uses lossless.wtf as the main route and squid.wtf as an alternate route.
+- Includes Try inside frame and Open same tab fallback.
+
+Launcher:
+- Rebuilt homepage game data from sidebar buttons.
+- Updated library count.

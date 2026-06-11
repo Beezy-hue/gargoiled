@@ -1,0 +1,7 @@
+Icon Home Page UI added.
+
+- Site now starts on a big icon-based main page.
+- Clicking a card opens the arcade/player section.
+- The arcade has a ← Home button.
+- Placeholder emoji icons are used until you send images.
+- Recommended icons: square PNG/JPG/WebP, 512x512.

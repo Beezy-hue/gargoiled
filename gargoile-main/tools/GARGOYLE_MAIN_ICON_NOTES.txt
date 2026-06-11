@@ -1,0 +1,6 @@
+Added the uploaded gargoyle image as the main site icon.
+
+Changes:
+- Homepage main badge now uses the gargoyle image.
+- Sidebar brand area includes a small gargoyle icon.
+- Added favicon/apple-touch-icon links pointing to assets/site/gargoil-gargoyle-icon.png

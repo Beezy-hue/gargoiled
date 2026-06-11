@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Michael Jackson Quiz</title>
+  <style>
+    :root {
+      --bg: #08080c;
+      --panel: rgba(255,255,255,0.07);
+      --line: rgba(255,255,255,0.13);
+      --text: #f8f7ff;
+      --muted: rgba(248,247,255,0.68);
+      --accent: #7c5cff;
+      --accent2: #34d3ff;
+      --good: #34d399;
+      --bad: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(124,92,255,0.24), transparent 34%),
+        radial-gradient(circle at bottom left, rgba(52,211,255,0.16), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .quiz-app {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      position: relative;
+    }
+
+    .sparkle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.5;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.6) 0 1px, transparent 2px),
+        radial-gradient(circle at 70% 30%, rgba(255,255,255,0.5) 0 1px, transparent 2px),
+        radial-gradient(circle at 35% 80%, rgba(255,255,255,0.4) 0 1px, transparent 2px),
+        radial-gradient(circle at 88% 70%, rgba(255,255,255,0.5) 0 1px, transparent 2px);
+      animation: twinkle 3.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.25; transform: scale(1); }
+      to { opacity: 0.7; transform: scale(1.02); }
+    }
+
+    .card {
+      width: min(820px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.045));
+      box-shadow: 0 24px 90px rgba(0,0,0,0.42);
+      padding: clamp(22px, 4vw, 36px);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(10px);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.07);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      letter-spacing: -0.07em;
+      line-height: 0.95;
+      text-shadow: 0 0 26px rgba(124,92,255,0.42);
+    }
+
+    .subtitle {
+      max-width: 650px;
+      margin: 16px auto 24px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      font-weight: 950;
+      cursor: pointer;
+      min-width: 150px;
+      box-shadow: 0 16px 40px rgba(52,211,255,0.18);
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .question-number {
+      color: var(--muted);
+      font-weight: 900;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .question {
+      font-size: clamp(1.35rem, 4vw, 2.2rem);
+      line-height: 1.15;
+      font-weight: 950;
+      margin: 0 0 24px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .option {
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.065);
+      color: var(--text);
+      padding: 16px;
+      min-height: 70px;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+
+    .option:hover {
+      transform: translateY(-2px);
+      border-color: rgba(52,211,255,0.58);
+      background: rgba(52,211,255,0.13);
+    }
+
+    .option.correct {
+      background: rgba(52,211,153,0.18);
+      border-color: rgba(52,211,153,0.55);
+    }
+
+    .option.wrong {
+      background: rgba(251,113,133,0.18);
+      border-color: rgba(251,113,133,0.55);
+    }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+      margin-top: 22px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .25s ease;
+    }
+
+    .score {
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 950;
+      letter-spacing: -0.07em;
+      margin: 10px 0;
+    }
+
+    .source {
+      margin-top: 18px;
+      color: rgba(255,255,255,0.52);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .source a {
+      color: white;
+      font-weight: 900;
+    }
+
+    @media (max-width: 700px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .quiz-app {
+        padding: 14px;
+      }
+
+      .card {
+        border-radius: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="quiz-app">
+    <div class="sparkle"></div>
+    <section class="card" id="card">
+      <div class="badge">🎤 English edition</div>
+      <h1>Michael Jackson Quiz</h1>
+      <p class="subtitle">
+        Test how much you know about the King of Pop. This English version is adapted from
+        RenanAlb’s HTML/CSS/JS quiz project.
+      </p>
+      <button class="btn" type="button" id="startBtn">Start Quiz</button>
+      <p class="source">
+        Source project: <a href="https://github.com/RenanAlb/michael-jackson-quiz" target="_blank" rel="noopener noreferrer">RenanAlb/michael-jackson-quiz</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        question: "What was Michael Jackson's nickname?",
+        options: ["King of Pop", "King of Rock", "King of Jazz", "King of Rap"],
+        answer: 0
+      },
+      {
+        question: "What is the name of Michael Jackson's famous dance move?",
+        options: ["Moonwalk", "Breakdance", "Twist", "Salsa"],
+        answer: 0
+      },
+      {
+        question: "Which music video features Michael Jackson dancing with zombies?",
+        options: ["Bad", "Beat It", "Thriller", "Smooth Criminal"],
+        answer: 2
+      },
+      {
+        question: "What color glove was Michael Jackson famous for wearing?",
+        options: ["Black", "Red", "Blue", "White"],
+        answer: 3
+      },
+      {
+        question: "Which group was Michael Jackson part of before his solo career?",
+        options: ["The Beatles", "The Rolling Stones", "Jackson 5", "The Temptations"],
+        answer: 2
+      },
+      {
+        question: "What was the name of Michael Jackson's famous ranch/theme park home?",
+        options: ["Wonderland", "Neverland", "Dreamland", "Magicland"],
+        answer: 1
+      },
+      {
+        question: "How many brothers performed with Michael in the Jackson 5?",
+        options: ["2", "3", "4", "5"],
+        answer: 2
+      },
+      {
+        question: "What is Michael Jackson's full name?",
+        options: ["Michael James Jackson", "Michael John Jackson", "Michael Jackson Jr.", "Michael Joseph Jackson"],
+        answer: 3
+      },
+      {
+        question: "Which Michael Jackson song starts with “She was more like a beauty queen”?",
+        options: ["Billie Jean", "Thriller", "Bad", "Beat It"],
+        answer: 0
+      },
+      {
+        question: "In what year was Michael Jackson born?",
+        options: ["1960", "1958", "1962", "1956"],
+        answer: 1
+      }
+    ];
+
+    const card = document.getElementById("card");
+    const startBtn = document.getElementById("startBtn");
+    let index = 0;
+    let score = 0;
+    let locked = false;
+
+    function renderQuestion() {
+      const q = questions[index];
+      const progress = Math.round((index / questions.length) * 100);
+
+      card.innerHTML = `
+        <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+        <h2 class="question">${q.question}</h2>
+        <div class="options">
+          ${q.options.map((option, i) => `<button class="option" type="button" data-index="${i}">${String.fromCharCode(65 + i)}. ${option}</button>`).join("")}
+        </div>
+        <div class="progress"><span style="width:${progress}%"></span></div>
+      `;
+
+      document.querySelectorAll(".option").forEach(button => {
+        button.addEventListener("click", () => pickAnswer(Number(button.dataset.index)));
+      });
+    }
+
+    function pickAnswer(choice) {
+      if (locked) return;
+      locked = true;
+
+      const q = questions[index];
+      const buttons = Array.from(document.querySelectorAll(".option"));
+
+      buttons.forEach((button, i) => {
+        if (i === q.answer) button.classList.add("correct");
+        if (i === choice && choice !== q.answer) button.classList.add("wrong");
+      });
+
+      if (choice === q.answer) score += 1;
+
+      setTimeout(() => {
+        index += 1;
+        locked = false;
+
+        if (index < questions.length) renderQuestion();
+        else renderResults();
+      }, 700);
+    }
+
+    function renderResults() {
+      let message = "Not bad — but you might need another MJ marathon.";
+      if (score >= 6 && score <= 8) message = "Nice! You know your Michael Jackson facts.";
+      if (score >= 9) message = "Hee-hee! You crushed it.";
+
+      card.innerHTML = `
+        <div class="badge">Quiz complete</div>
+        <h1>Your Score</h1>
+        <div class="score">${score}/${questions.length}</div>
+        <p class="subtitle">${message}</p>
+        <button class="btn" type="button" id="restartBtn">Play Again</button>
+        <p class="source">
+          English arcade adaptation of <a href="https://github.com/RenanAlb/michael-jackson-quiz" target="_blank" rel="noopener noreferrer">RenanAlb/michael-jackson-quiz</a>.
+        </p>
+      `;
+
+      document.getElementById("restartBtn").addEventListener("click", () => {
+        index = 0;
+        score = 0;
+        locked = false;
+        renderQuestion();
+      });
+    }
+
+    startBtn.addEventListener("click", renderQuestion);
+  </script>
+</body>
+</html>

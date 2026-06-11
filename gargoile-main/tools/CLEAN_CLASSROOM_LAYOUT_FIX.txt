@@ -1,0 +1,7 @@
+Cleaned layout flow:
+1. Only the original calculator/cloak gate is used now.
+2. The accidental second calculator gate is removed.
+3. Unlocking with 0000 shows the icon homepage, not the old arcade.
+4. Clicking a game opens the same-tab arcade section.
+5. The in-game arcade section now uses a purple classroom-style sidebar and a centered game panel.
+6. The old clutter cards/details panels are hidden in the game view.

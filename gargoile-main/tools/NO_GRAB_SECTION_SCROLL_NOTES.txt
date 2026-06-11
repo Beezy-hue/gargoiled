@@ -1,0 +1,8 @@
+No-grab section bar update:
+
+- Removed the grab/grabbing draggable behavior from the section/category bar.
+- Kept left/right arrow scrolling.
+- Kept the visible horizontal scrollbar.
+- Kept mouse-wheel horizontal scrolling over the bar.
+- Kept normal section/category clicking.
+- Hid the drag hint text.

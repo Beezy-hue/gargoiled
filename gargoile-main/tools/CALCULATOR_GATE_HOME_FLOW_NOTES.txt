@@ -1,0 +1,7 @@
+Updated flow:
+1. Calculator gate appears first.
+2. Enter 0000 and press =/Enter to unlock.
+3. Icon homepage appears.
+4. Clicking a game opens the arcade section in the same tab.
+5. The arcade section still has the sidebar list so games can be switched there too.
+6. The ← Home button returns to the icon homepage and stops the iframe.

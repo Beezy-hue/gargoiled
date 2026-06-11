@@ -1,0 +1,1 @@
+Updated DuckDuckGo tile. Searches no longer open a new tab. Searches display results inside games/duckduckgo/index.html. Clicking a result tries to open it inside the same in-arcade browser frame. Some external websites may still refuse embedded display, but search/results stay in the tile instead of forcing a new tab.

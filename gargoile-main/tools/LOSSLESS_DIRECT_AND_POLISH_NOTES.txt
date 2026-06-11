@@ -1,0 +1,13 @@
+Lossless direct iframe + polish patch:
+
+Lossless:
+- Replaced the previous choice/fallback wrapper with a direct iframe only.
+- games/lossless-music/index.html now directly loads https://lossless.wtf/
+- Removed the visible extra instructions/options from the Lossless page.
+- Opening Lossless automatically turns off the site's background music to avoid audio overlap.
+
+Polish:
+- Added another visual cleanup layer for homepage cards, stage, sidebar, and music toggle.
+- Improved card hover lighting and icon treatment.
+- Added special styling for Lossless and Browser icon tiles.
+- Smoothed stage/toolbar borders and shadows.

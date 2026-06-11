@@ -1,0 +1,1 @@
+Added: Now Playing, Random/Surprise Me, Favorites, Recently Played, broken-game reporter, theme presets, teacher-mode panic polish, tiny launch card, hover detail popout, extra secret codes (1111 favorites, 2222 browser, 3333 random, 9999 panic), and Lossless PiP-style draggable mini player.

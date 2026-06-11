@@ -1,0 +1,7 @@
+Polished green layout update:
+- Changed the arcade/game view to a green classroom-style palette.
+- Removed the loading overlay behavior.
+- Re-centered the iframe inside a fixed stage container.
+- Replaced the fake CSS fullscreen strip with a real aligned toolbar/button.
+- Hid messy details panels in the game view.
+- Kept the left sidebar for switching games.

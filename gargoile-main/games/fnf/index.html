@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Friday Night Funkin'</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #050507;
+      color: white;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .shell {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255,79,216,0.18), transparent 30%),
+        radial-gradient(circle at 86% 18%, rgba(52,211,255,0.14), transparent 28%),
+        #050507;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+      padding: 8px 10px 8px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 5;
+    }
+
+    .title {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-weight: 1000;
+      letter-spacing: -0.02em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 32px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      color: white;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      font: 950 0.78rem/1 Arial, Helvetica, sans-serif;
+    }
+
+    .btn:hover {
+      background: rgba(255,255,255,0.18);
+    }
+
+    .btn.hot {
+      background: linear-gradient(135deg, #ff4fd8, #34d3ff);
+      border-color: rgba(255,255,255,0.26);
+    }
+
+    .frame-wrap {
+      position: relative;
+      min-height: 0;
+      background: #000;
+    }
+
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+      display: block;
+    }
+
+    .fallback {
+      position: absolute;
+      inset: auto 14px 14px 14px;
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .fallback-card {
+      pointer-events: auto;
+      max-width: 660px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      background: rgba(0,0,0,0.70);
+      color: rgba(255,255,255,0.72);
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      font-weight: 850;
+      backdrop-filter: blur(10px);
+    }
+
+    .fallback-card button {
+      margin-left: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="title">Friday Night Funkin'</div>
+      <div class="actions">
+        <button class="btn hot" type="button" id="fullscreenBtn">Fullscreen</button>
+        <button class="btn" type="button" id="reloadBtn">Reload</button>
+        <button class="btn" type="button" id="swapBtn">Backup route</button>
+        <a class="btn" href="https://github.com/THESTORMZ/FNFHTML5" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </header>
+
+    <section class="frame-wrap">
+      <iframe
+        id="game"
+        src="https://raw.githack.com/THESTORMZ/FNFHTML5/main/index.html"
+        title="Friday Night Funkin'"
+        scrolling="no"
+        allow="autoplay; fullscreen; gamepad; keyboard-map *; clipboard-read; clipboard-write; pointer-lock"
+        allowfullscreen>
+      </iframe>
+
+      <div class="fallback" id="fallbackHint">
+        <div class="fallback-card">
+          If FNF still shows raw code or blankness, press Backup route. The old CDN route was the one showing source code.
+          <button class="btn" type="button" id="hideHintBtn">Hide</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const primary = "https://raw.githack.com/THESTORMZ/FNFHTML5/main/index.html";
+    const backup = "https://rawcdn.githack.com/THESTORMZ/FNFHTML5/main/index.html";
+    const frame = document.getElementById("game");
+    const swapBtn = document.getElementById("swapBtn");
+    const reloadBtn = document.getElementById("reloadBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const fallbackHint = document.getElementById("fallbackHint");
+
+    let usingBackup = false;
+
+    swapBtn.addEventListener("click", () => {
+      usingBackup = !usingBackup;
+      frame.src = usingBackup ? backup : primary;
+      swapBtn.textContent = usingBackup ? "Primary route" : "Backup route";
+    });
+
+    reloadBtn.addEventListener("click", () => {
+      frame.src = frame.src;
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      const target = document.documentElement;
+      if (target.requestFullscreen) target.requestFullscreen();
+      else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+      else if (target.msRequestFullscreen) target.msRequestFullscreen();
+    });
+
+    document.getElementById("hideHintBtn").addEventListener("click", () => {
+      fallbackHint.style.display = "none";
+    });
+
+    setTimeout(() => {
+      if (fallbackHint) fallbackHint.style.opacity = "0.82";
+    }, 2500);
+  </script>
+</body>
+</html>

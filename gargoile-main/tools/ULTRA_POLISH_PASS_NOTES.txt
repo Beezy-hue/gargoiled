@@ -1,0 +1,11 @@
+Ultra polish pass notes:
+
+- Added homepage status strip with library/mode/audio info.
+- Added deeper green background atmosphere and subtle grid texture.
+- Refined homepage cards with better spacing, glass, hover, and entry animation.
+- Improved focus-visible states for keyboard navigation.
+- Refined sidebar spacing, active states, sticky brand area, and hover movement.
+- Refined game stage width, rounded corners, shadows, toolbar, and footer helper text.
+- Upgraded music button with animated equalizer bars when music is on.
+- Music status on homepage updates when the music toggle changes.
+- Added reduced-motion support.
